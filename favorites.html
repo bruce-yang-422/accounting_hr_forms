@@ -193,7 +193,7 @@
         <div class="fg">
           <label class="flabel" for="payee-method">付款方式 <span class="req">*</span></label>
           <select class="fi" id="payee-method" required>
-            <option value="transfer">匯款轉帳</option><option value="cash">現金</option><option value="check">支票</option>
+            <option value="transfer">匯款轉帳</option><option value="card">線上刷卡</option><option value="cash">現金</option><option value="check">支票</option>
           </select>
         </div>
       </div>
@@ -213,9 +213,13 @@
           <input class="fi" id="payee-branch" type="text" placeholder="分行名稱">
         </div>
         <div class="fg">
-          <label class="flabel" for="payee-account">帳號 <span class="req">*</span></label>
-          <input class="fi" id="payee-account" type="text" inputmode="numeric" placeholder="匯款帳號" required>
+          <label class="flabel" for="payee-account">固定帳號（選填）</label>
+          <input class="fi" id="payee-account" type="text" inputmode="numeric" placeholder="虛擬帳號請在請款單填寫">
         </div>
+      </div>
+      <div class="fg">
+        <label class="flabel" for="payee-card-url">固定刷卡連結（選填）</label>
+        <input class="fi" id="payee-card-url" type="url" placeholder="每筆訂單專用連結請在請款單填寫">
       </div>
       <p class="payee-manager-hint">同一戶名只保存一筆資料；變更銀行或付款方式時，請編輯原有付款對象。</p>
       <div class="pm-form-actions">

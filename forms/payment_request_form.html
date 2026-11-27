@@ -340,6 +340,7 @@
             <label class="flabel">付款方式 <span class="req">*</span></label>
             <div class="rg">
               <label class="rpill"><input type="radio" name="payMethod" value="transfer" onchange="onRadio(this)"> 匯款轉帳</label>
+              <label class="rpill"><input type="radio" name="payMethod" value="card" onchange="onRadio(this)"> 線上刷卡</label>
               <label class="rpill"><input type="radio" name="payMethod" value="cash" onchange="onRadio(this)"> 現金</label>
               <label class="rpill"><input type="radio" name="payMethod" value="check" onchange="onRadio(this)"> 支票</label>
             </div>
@@ -358,8 +359,23 @@
         <div class="frow" id="bankAccountRow" style="display:none">
           <div class="fg">
             <label class="flabel">帳號 <span class="req">*</span></label>
-            <input type="text" class="fi" id="bankAccount" placeholder="匯款帳號" inputmode="numeric">
+            <input type="text" class="fi" id="bankAccount" placeholder="固定匯款帳號" inputmode="numeric">
           </div>
+        </div>
+        <div class="frow" id="virtualAccountRow" style="display:none">
+          <div class="fg"><label class="flabel" for="virtualAccount">本次虛擬帳號（有填寫時優先使用）</label>
+            <input class="fi" id="virtualAccount" type="text" inputmode="numeric"></div>
+        </div>
+        <div class="frow" id="cardPaymentRow" style="display:none">
+          <div class="fg"><label class="flabel" for="cardLinkSource">刷卡連結來源</label>
+            <select class="fi" id="cardLinkSource" onchange="syncPaymentFields()">
+              <option value="fixed">使用固定刷卡連結（自行輸入金額）</option>
+              <option value="order">貼上本次繳費連結</option>
+            </select></div>
+          <div class="fg" id="fixedCardUrlGroup"><label class="flabel" for="fixedCardUrl">固定刷卡連結</label>
+            <input class="fi" id="fixedCardUrl" type="url"></div>
+          <div class="fg" id="orderCardUrlGroup" hidden><label class="flabel" for="orderCardUrl">本次繳費連結</label>
+            <input class="fi" id="orderCardUrl" type="url"></div>
         </div>
       </div>
     </div>

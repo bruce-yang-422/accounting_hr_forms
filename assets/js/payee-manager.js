@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const status = document.getElementById('payee-manager-status');
   const formStatus = document.getElementById('payee-form-status');
   const fields = Object.fromEntries(Object.entries({ payee: 'payee-name', payeeType: 'payee-type', payMethod: 'payee-method',
-    taxId: 'payee-tax-id', bankName: 'payee-bank', bankBranch: 'payee-branch', bankAccount: 'payee-account' }).map(([key, id]) => [key, document.getElementById(id)]));
+    taxId: 'payee-tax-id', bankName: 'payee-bank', bankBranch: 'payee-branch', bankAccount: 'payee-account', fixedCardUrl: 'payee-card-url' }).map(([key, id]) => [key, document.getElementById(id)]));
   const editor = FavoritesUI.editor(form, '新增付款對象'); form.hidden = false;
   document.getElementById('payee-form-title').hidden = true;
   const cancel = document.getElementById('payee-cancel'); cancel.hidden = false; cancel.textContent = '取消';
@@ -13,17 +13,18 @@ document.addEventListener('DOMContentLoaded', () => {
   function syncFields() {
     const isEmployee = fields.payeeType.value === 'employee';
     const isTransfer = fields.payMethod.value === 'transfer';
+    const showBank = isTransfer || fields.payMethod.value === 'card';
     document.getElementById('payee-tax-group').hidden = isEmployee;
     fields.taxId.disabled = isEmployee;
     document.getElementById('payee-tax-label').textContent = fields.payeeType.value === 'person' ? '身分證字號（選填）' : '統一編號（選填）';
     fields.taxId.placeholder = fields.payeeType.value === 'person' ? '身分證字號' : '8 碼統一編號';
-    document.getElementById('payee-bank-group').hidden = !isTransfer;
-    [fields.bankName, fields.bankBranch, fields.bankAccount].forEach(field => { field.disabled = !isTransfer; });
-    fields.bankName.required = fields.bankAccount.required = isTransfer;
+    document.getElementById('payee-bank-group').hidden = !showBank;
+    [fields.bankName, fields.bankBranch, fields.bankAccount].forEach(field => { field.disabled = !showBank; });
+    fields.bankName.required = isTransfer;
   }
   function openEditor(record) {
     form.reset(); formStatus.textContent = ''; editingId = record?.id || '';
-    if (record) Object.entries(fields).forEach(([key, field]) => { field.value = record[key]; });
+    if (record) Object.entries(fields).forEach(([key, field]) => { field.value = record[key] || ''; });
     document.getElementById('payee-submit').textContent = record ? '儲存變更' : '新增付款對象';
     syncFields(); editor.open(record ? `編輯付款對象：${record.payee}` : '新增付款對象');
   }
@@ -41,8 +42,8 @@ document.addEventListener('DOMContentLoaded', () => {
       info.append(node('h3', '', record.payee), node('p', '', [PayeeStore.typeLabels[record.payeeType], PayeeStore.methodLabels[record.payMethod], record.bankName].filter(Boolean).join('・')));
       const details = node('details'); details.append(node('summary', '', '查看完整付款資料'));
       if (record.taxId) details.append(node('p', '', `${record.payeeType === 'person' ? '身分證字號' : '統一編號'}：${record.taxId}`));
-      if (record.payMethod === 'transfer') details.append(node('p', '', `銀行：${[record.bankName, record.bankBranch].filter(Boolean).join('・')}　帳號：${record.bankAccount}`));
-      else details.append(node('p', '', `付款方式：${PayeeStore.methodLabels[record.payMethod]}`));
+      if (record.bankName) details.append(node('p', '', [record.bankName, record.bankBranch, record.bankAccount].filter(Boolean).join('・')));
+      if (record.fixedCardUrl) details.append(node('p', '', `固定刷卡連結：${record.fixedCardUrl}`));
       info.append(details);
       const actions = node('div', 'fm-record-actions'); const confirmation = node('div', 'fm-confirm');
       actions.append(button('編輯', () => {

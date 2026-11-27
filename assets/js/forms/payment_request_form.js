@@ -63,29 +63,32 @@ function onAmtInput() {
   }
 }
 
+function syncPaymentFields() {
+  const method = gr('payMethod');
+  for (const id of ['bankInfoRow', 'bankAccountRow', 'virtualAccountRow']) {
+    document.getElementById(id).style.display = method === 'transfer' ? '' : 'none';
+  }
+  document.getElementById('cardPaymentRow').style.display = method === 'card' ? '' : 'none';
+  const useOrder = gv('cardLinkSource') === 'order';
+  document.getElementById('fixedCardUrlGroup').style.display = useOrder ? 'none' : '';
+  document.getElementById('orderCardUrlGroup').hidden = !useOrder;
+  document.getElementById('orderCardUrlGroup').style.display = useOrder ? '' : 'none';
+}
+
+function paymentCardUrl() {
+  return gv(gv('cardLinkSource') === 'order' ? 'orderCardUrl' : 'fixedCardUrl');
+}
+
+function paymentAccount() {
+  return gv('virtualAccount') || gv('bankAccount');
+}
+
 function onRadio(el) {
   document.querySelectorAll(`input[name="${el.name}"]`).forEach((r) => {
     r.closest('.rpill').classList.toggle('active', r === el);
   });
 
-  if (el.name === 'payMethod') {
-    const isTransfer = el.value === 'transfer';
-    const bankRows = [
-      document.getElementById('bankInfoRow'),
-      document.getElementById('bankAccountRow'),
-    ];
-
-    bankRows.forEach((row) => {
-      if (row) row.style.display = isTransfer ? '' : 'none';
-    });
-
-    if (!isTransfer) {
-      ['bankName', 'bankBranch', 'bankAccount'].forEach((id) => {
-        const field = document.getElementById(id);
-        if (field) field.value = '';
-      });
-    }
-  }
+  if (el.name === 'payMethod') syncPaymentFields();
 
   if (el.name === 'payeeType') {
     const group = document.getElementById('taxIdGroup');
@@ -186,8 +189,8 @@ function clearForm() {
   document.getElementById('attachCountGroup').style.display = 'none';
   document.getElementById('attachTypesRow').style.display = 'none';
   document.getElementById('attachOtherRow').style.display = 'none';
-  document.getElementById('bankInfoRow').style.display = 'none';
-  document.getElementById('bankAccountRow').style.display = 'none';
+  document.getElementById('cardLinkSource').value = 'fixed';
+  syncPaymentFields();
   document.getElementById('reqDate').value = today();
   setRadio('taxMode', 'incl');
   onTaxMode(document.querySelector('input[name="taxMode"][value="incl"]'));
@@ -267,8 +270,10 @@ function validateForm() {
   const pm = document.querySelector('input[name="payMethod"]:checked');
   if (pm && pm.value === 'transfer') {
     if (!document.getElementById('bankName').value.trim()) missing.push('匯款銀行');
-    if (!document.getElementById('bankAccount').value.trim()) missing.push('匯款帳號');
+    if (!paymentAccount()) missing.push('匯款帳號');
+    if (gv('virtualAccount') && !/^\d+$/.test(gv('virtualAccount'))) missing.push('本次虛擬帳號須為數字');
   }
+  if (pm?.value === 'card' && !PayeeStore.isCardUrl(paymentCardUrl())) missing.push('有效的 HTTP 或 HTTPS 刷卡連結');
 
   return missing;
 }
@@ -378,7 +383,8 @@ function buildBookstorePreview() {
   pset('pb-method', {
     cash: '現金',
     check: '支票',
-    transfer: [[bankLabel, gv('bankBranch')].filter(Boolean).join('　'), gv('bankAccount') ? `帳號 ${gv('bankAccount')}` : ''].filter(Boolean).join('\n'),
+    card: `線上刷卡\n${paymentCardUrl()}`,
+    transfer: [[bankLabel, gv('bankBranch')].filter(Boolean).join('　'), paymentAccount() ? `${gv('virtualAccount') ? '虛擬帳號' : '帳號'} ${paymentAccount()}` : ''].filter(Boolean).join('\n'),
   }[gr('payMethod')] || '');
   pset('pb-payee', gv('payee'));
   const idLabel = { company: '統編', person: '身分證字號' }[gr('payeeType')];
@@ -422,7 +428,7 @@ function buildPreview() {
     : '<span>含</span><span>稅</span><span>金</span><span>額</span>';
 
   const ptMap = { company: '公司', person: '自然人', employee: '員工' };
-  const pmMap = { transfer: '匯款轉帳', cash: '現金', check: '支票' };
+  const pmMap = { transfer: '匯款轉帳', card: `線上刷卡\n${paymentCardUrl()}`, cash: '現金', check: '支票' };
   const pt = gr('payeeType');
   const pm = gr('payMethod');
 
@@ -446,7 +452,7 @@ function buildPreview() {
   pshow('pv-acctrow', isTransfer);
   if (isTransfer) {
     pset('pv-bank', [gv('bankName'), gv('bankBranch')].filter(Boolean).join('　'));
-    pset('pv-bankacct', gv('bankAccount'));
+    pset('pv-bankacct', gv('virtualAccount') ? `虛擬帳號 ${paymentAccount()}` : paymentAccount());
   }
 
   const vtMap = { invoice: '發票', receipt: '收據', other: '其他' };
@@ -522,7 +528,8 @@ function restorePaymentFormData(data) {
   // Older saved forms and fresh copies use the user's preferred layout.
   if (!gv('printLayout')) document.getElementById('printLayout').value = getDefaultPaymentPrintLayout();
   syncPaymentPrintLayout();
-  if (!gr('payMethod')) ['bankInfoRow', 'bankAccountRow'].forEach(id => { document.getElementById(id).style.display = 'none'; });
+  if (!gv('cardLinkSource')) document.getElementById('cardLinkSource').value = gv('fixedCardUrl') ? 'fixed' : 'order';
+  syncPaymentFields();
   if (!gr('payeeType')) {
     const group = document.getElementById('taxIdGroup'); group.style.display = '';
     group.querySelector('.flabel').textContent = '統一編號／身分證字號';

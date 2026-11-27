@@ -17,6 +17,18 @@ test('payment templates exclude transaction and applicant fields while retaining
   assert.equal(saved.data.reason, '雲端費'); assert.equal(saved.data.bankAccount, '00123');
   for (const key of ['applicant', 'department', 'docNo', 'reqDate', 'voucherNo', 'voucherDate']) assert.equal(Object.hasOwn(saved.data, key), false);
 });
+test('payment templates and fresh copies retain fixed data and omit order payment details', () => {
+  const { api } = setup();
+  const data = api.extract('payment', {
+    fixedCardUrl: 'https://example.com/pay', cardLinkSource: 'order', bankAccount: '00123',
+    orderCardUrl: 'https://example.com/orders/123', virtualAccount: '000456',
+  });
+  assert.equal(data.fixedCardUrl, 'https://example.com/pay');
+  assert.equal(data.bankAccount, '00123');
+  assert.equal(data.cardLinkSource, 'order');
+  assert.equal(Object.hasOwn(data, 'orderCardUrl'), false);
+  assert.equal(Object.hasOwn(data, 'virtualAccount'), false);
+});
 test('leave templates preserve recurring times and reasons but exclude dates and identity', () => {
   const { api } = setup();
   const saved = api.save('leave', '上午特休', { printLayout: 'bookstore', applicant: '甲', agent: '代理人', contactPhone: '0900', startDate: '2020-01-01', endDate: '2020-01-01', leaveDays: '5', startHour: '09', endHour: '12', leaveType: 'annual', reason: '固定事由', remark: '備註' });

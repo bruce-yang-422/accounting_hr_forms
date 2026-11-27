@@ -8,6 +8,7 @@
 .pb-table th { text-align: center; letter-spacing: 0.1em; font-size: 9.5pt; line-height: 1.15; }
 .pb-small { display: block; margin-top: 0.3mm; font-size: 8pt; line-height: 1.15; white-space: pre-wrap; }
 #pb-method { white-space: pre-line; }
+#pv-paymethod { min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .pb-amount { display: flex; justify-content: space-between; align-items: baseline; gap: 1mm; }
 .pb-digit { display: inline-flex; align-items: baseline; gap: 1mm; }
 .pb-digit b { min-width: 4.5mm; font-weight: 400; text-align: center; font-size: 12pt; }

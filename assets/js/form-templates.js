@@ -10,7 +10,7 @@ const FormTemplates = (() => {
     expense: ['acctCategory', 'reason', 'noVoucherReason', 'amount'],
     simple_receipt: ['payer', 'amount', 'payMethod', 'bankName', 'bankBranch', 'bankAccount', 'accountLast5', 'methodOther', 'reason', 'recipient', 'contactPhone'],
     receipt: ['sellerTaxId', 'buyer', 'buyerAddress', 'buyerTaxId', 'reason', 'paid', ...Array.from({ length: 7 }, (_, i) => ['Name', 'Qty', 'Price'].map(field => `item${i + 1}${field}`)).flat()],
-    payment: ['printLayout', 'acctCategory', 'reason', 'taxMode', 'amtGross', 'payee', 'payeeType', 'taxId', 'payMethod', 'bankName', 'bankBranch', 'bankAccount', 'voucherType', 'hasAttach', 'attachCount', 'attachTypes', 'attachOtherText', 'paymentNote'],
+    payment: ['printLayout', 'acctCategory', 'reason', 'taxMode', 'amtGross', 'payee', 'payeeType', 'taxId', 'payMethod', 'bankName', 'bankBranch', 'bankAccount', 'fixedCardUrl', 'cardLinkSource', 'voucherType', 'hasAttach', 'attachCount', 'attachTypes', 'attachOtherText', 'paymentNote'],
     leave: ['printLayout', 'leaveType', 'leaveTypeOther', 'startHour', 'startMinute', 'endHour', 'endMinute', 'reasonMode', 'reasonPreset', 'reason', 'bereavementRelation', 'handover', 'hasProof', 'proofNote', 'remark', 'note'],
     overtime: ['applyType', 'dayType', 'compensation', 'startHour', 'startMinute', 'endHour', 'endMinute', 'restMinutes', 'reason', 'workContent', 'remark'],
     travel: ['travelType', 'tripType', 'destination', 'visitTarget', 'startHour', 'startMinute', 'endHour', 'endMinute', 'reason', 'transportModes', 'transportOther', 'needLodging', 'lodgingNote', 'handover', 'costTransport', 'costLodging', 'costMeal', 'costOther', 'advanceNeeded', 'advanceAmount', 'remark'],

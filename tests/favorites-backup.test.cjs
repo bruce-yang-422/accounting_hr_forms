@@ -4,13 +4,14 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const vm = require('node:vm');
 const { randomUUID } = require('node:crypto');
-const source = readFileSync(resolve(__dirname, '../assets/js/form-templates.js'), 'utf8') + '\n' + readFileSync(resolve(__dirname, '../assets/js/signoff-store.js'), 'utf8') + '\n' + readFileSync(resolve(__dirname, '../assets/js/favorites-backup.js'), 'utf8');
+const source = ['form-templates.js', 'signoff-store.js', 'payee-store.js', 'favorites-backup.js']
+  .map(file => readFileSync(resolve(__dirname, '../assets/js', file), 'utf8')).join('\n');
 
 function setup(initial = {}, failKey = '') {
   const storage = new Map(Object.entries(initial).map(([key, value]) => [key, JSON.stringify(value)]));
   let failed = false;
   const context = {
-    window: { dispatchEvent() {} }, Event: class {}, structuredClone,
+    window: { dispatchEvent() {} }, Event: class {}, structuredClone, URL,
     crypto: { randomUUID }, localStorage: {
       getItem: key => storage.get(key) ?? null,
       setItem(key, value) {
@@ -77,7 +78,8 @@ test('rejects malformed, unknown, unsafe and inconsistent imports without writes
     envelope({ profiles: { profiles: [profile('x" onclick="bad', '甲')], defaultId: null } }),
     envelope({ payees: [payee('a', '公司'), payee('a', '其他公司')] }),
     envelope({ payees: [{ ...payee('a', '公司'), payMethod: 'invalid' }] }),
-    envelope({ payees: [{ ...payee('a', '公司'), bankAccount: '' }] }),
+    envelope({ payees: [{ ...payee('a', '公司'), bankName: '' }] }),
+    envelope({ payees: [{ ...payee('a', '公司'), fixedCardUrl: 'javascript:alert(1)' }] }),
     envelope({ profiles: { profiles: [{ ...profile('a', '甲'), agent: {} }], defaultId: null } })];
   invalid.forEach(value => assert.throws(() => api.parse(value)));
   assert.equal(storage.size, 0);

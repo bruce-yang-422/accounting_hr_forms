@@ -2,8 +2,15 @@
 const PayeeStore = (() => {
   const KEY = 'yijia_payee_favorites';
   const typeLabels = { company: '公司', person: '自然人', employee: '員工' };
-  const methodLabels = { transfer: '匯款轉帳', cash: '現金', check: '支票' };
-  const fields = ['payee', 'payeeType', 'payMethod', 'taxId', 'bankName', 'bankBranch', 'bankAccount'];
+  const methodLabels = { transfer: '匯款轉帳', card: '線上刷卡', cash: '現金', check: '支票' };
+  const fields = ['payee', 'payeeType', 'payMethod', 'taxId', 'bankName', 'bankBranch', 'bankAccount', 'fixedCardUrl'];
+
+  function isCardUrl(value) {
+    try {
+      const url = new URL(value);
+      return /^https?:\/\//i.test(value) && !url.username && !url.password;
+    } catch { return false; }
+  }
 
   function normalize(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('付款對象資料格式不正確。');
@@ -16,11 +23,14 @@ const PayeeStore = (() => {
     if (!result.payee) throw new Error('請填寫付款對象（戶名）。');
     if (!Object.hasOwn(typeLabels, result.payeeType) || !Object.hasOwn(methodLabels, result.payMethod)) throw new Error('請選擇受款方身分與付款方式。');
     if (result.payeeType === 'employee') result.taxId = '';
-    if (result.payMethod === 'transfer') {
-      if (!result.bankName || !result.bankAccount) throw new Error('匯款轉帳請填寫銀行及帳號。');
-    } else {
+    if (result.fixedCardUrl && !isCardUrl(result.fixedCardUrl)) throw new Error('固定刷卡連結須為有效的 HTTP 或 HTTPS 網址。');
+    if ((result.payMethod === 'transfer' || result.bankAccount) && !result.bankName && ['transfer', 'card'].includes(result.payMethod)) {
+      throw new Error('請填寫匯款銀行。');
+    }
+    if (!['transfer', 'card'].includes(result.payMethod)) {
       result.bankName = result.bankBranch = result.bankAccount = '';
     }
+    if (!result.fixedCardUrl) delete result.fixedCardUrl;
     return result;
   }
 
@@ -60,5 +70,5 @@ const PayeeStore = (() => {
     write(getAll().filter(record => record.id !== id));
   }
 
-  return { KEY, typeLabels, methodLabels, getAll, save, remove };
+  return { KEY, typeLabels, methodLabels, normalize, isCardUrl, getAll, save, remove };
 })();

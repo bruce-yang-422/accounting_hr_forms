@@ -78,17 +78,8 @@ window.FavoritesBackup = (() => {
   registerDataset('payees', {
     key: 'yijia_payee_favorites', label: '請款對象常用名單', empty: [],
     validate(value) {
-      return records(value, ['payee', 'payeeType', 'payMethod', 'taxId', 'bankName', 'bankBranch', 'bankAccount'],
-        ['payee', 'payeeType', 'payMethod'], item => {
-          requireValue(['company', 'person', 'employee'].includes(item.payeeType) &&
-            ['transfer', 'cash', 'check'].includes(item.payMethod), '受款方身分或付款方式不正確。');
-          if (item.payMethod === 'transfer') {
-            requireValue(item.bankName.trim() && item.bankAccount.trim(), '匯款資料缺少銀行或帳號。');
-          } else {
-            item.bankName = item.bankBranch = item.bankAccount = '';
-          }
-          if (item.payeeType === 'employee') item.taxId = '';
-        });
+      return records(value, ['payee', 'payeeType', 'payMethod', 'taxId', 'bankName', 'bankBranch', 'bankAccount', 'fixedCardUrl'],
+        ['payee', 'payeeType', 'payMethod']).map(item => ({ id: item.id, ...PayeeStore.normalize(item) }));
     },
     merge: (current, incoming) => mergeRecords(current, incoming, item => item.payee.trim()).records,
     count: value => value.length,

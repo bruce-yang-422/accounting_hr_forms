@@ -3,7 +3,7 @@
   const chooseButton = document.getElementById('payeeFavorite');
   const saveButton = document.getElementById('savePayeeFavorite');
   const status = document.getElementById('payeeFavoriteStatus');
-  const textFields = ['payee', 'taxId', 'bankName', 'bankBranch', 'bankAccount'];
+  const textFields = ['payee', 'taxId', 'bankName', 'bankBranch', 'bankAccount', 'fixedCardUrl'];
   const types = PayeeStore.typeLabels;
   const methods = PayeeStore.methodLabels;
   function reportError(error) { status.textContent = `無法讀取或儲存常用名單：${error.message}`; }
@@ -17,6 +17,10 @@
       field.dispatchEvent(new Event('input', { bubbles: true }));
       field.dispatchEvent(new Event('change', { bubbles: true }));
     });
+    document.getElementById('orderCardUrl').value = '';
+    document.getElementById('virtualAccount').value = '';
+    document.getElementById('cardLinkSource').value = latest.fixedCardUrl ? 'fixed' : 'order';
+    syncPaymentFields();
     chooseButton.textContent = '更換常用付款對象';
     status.textContent = `已帶入「${latest.payee}」的付款資料。`;
   }
