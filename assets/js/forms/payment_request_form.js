@@ -508,6 +508,7 @@ function saveRecentPaymentRecord() {
 
 function printAndSaveRecentPaymentRecord() {
   saveRecentPaymentRecord();
+  FormRecentRecords.preparePrint('請款單', gv('docNo'), gv('reason') || gv('acctCategory'));
   window.print();
 }
 

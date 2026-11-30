@@ -790,6 +790,9 @@ function saveRecentLeaveRecord() {
 
 function printAndSaveRecentLeaveRecord() {
   saveRecentLeaveRecord();
+  const selected = document.querySelector('input[name="leaveType"]:checked');
+  const summary = (selected?.value === 'other' && getText('leaveTypeOther')) || selected?.closest('label')?.textContent.trim();
+  FormRecentRecords.preparePrint('請假單', getText('docNo'), summary);
   window.print();
 }
 

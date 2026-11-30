@@ -16,6 +16,27 @@ function setup() {
   return { api: context.api, storage };
 }
 
+test('PDF file names use normalized document numbers and second precision', () => {
+  const { api } = setup();
+  const when = new Date(2026, 10, 30, 14, 5, 9, 7);
+  assert.equal(
+    api.printFileName('請款／單', ' PRF:2026/0001 ', when),
+    '請款-單_20261130-140509_PRF-2026-0001'
+  );
+  assert.notEqual(
+    api.printFileName('請款單', 'PRF-0001', when),
+    api.printFileName('請款單', 'PRF-0002', when)
+  );
+});
+
+test('PDF names include a readable, sanitized and bounded content summary', () => {
+  const { api } = setup();
+  const when = new Date(2026, 10, 30);
+  assert.match(api.printFileName('請款單', '', when, ' 文具／耗材 '), /^請款單_文具-耗材_/);
+  assert.equal(api.printFileName('請假單', '', when, '特休'), '請假單_特休_20261130-000000');
+  assert.equal(api.printFileName('請款單', '', when, '文'.repeat(100)).split('_')[1], '文'.repeat(20));
+});
+
 test('draft capacity never evicts existing drafts; updating a full library preserves creation time', () => {
   const { api, storage } = setup();
   const drafts = Array.from({ length: 20 }, (_, i) => api.saveDraft('payment', `草稿 ${i}`, { applicant: '甲', reason: String(i) }));

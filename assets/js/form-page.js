@@ -125,6 +125,20 @@ const FormPage = (() => {
       } catch (error) {
         alert(`未能保存到最近完成（${error.message}），仍會繼續列印。`);
       }
+      const summaryFields = {
+        overtime: ['workContent', 'reason'],
+        travel: ['destination', 'reason'],
+        outing: ['destination', 'reason'],
+        purchase: ['item1Name', 'reason'],
+        acceptance: ['item1Name', 'result'],
+        supply: ['item1Name', 'reason'],
+        petty_cash: ['item1Name', 'reason', 'cashMode'],
+        expense: ['reason', 'acctCategory'],
+        receipt: ['item1Name'],
+        simple_receipt: ['reason'],
+      };
+      const summary = (summaryFields[config.type] || []).map(value).find(Boolean);
+      FormRecentRecords.preparePrint(config.label, value('docNo'), summary);
       window.print();
     }
 

@@ -138,6 +138,26 @@ const FormRecentRecords = (() => {
     return nextDraft;
   }
 
+  function printFileName(label, docNo = '', now = new Date(), summary = '') {
+    const safe = value => String(value || '')
+      .normalize('NFKC')
+      .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-')
+      .replace(/[\s._-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48);
+    const pad = (value, size = 2) => String(value).padStart(size, '0');
+    const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+    const topic = Array.from(safe(summary)).slice(0, 20).join('').replace(/-+$/, '');
+    return [safe(label) || '表單', topic, stamp, safe(docNo)].filter(Boolean).join('_');
+  }
+
+  function preparePrint(label, docNo = '', summary = '') {
+    const originalTitle = document.title;
+    document.title = printFileName(label, docNo, new Date(), summary);
+    window.addEventListener('afterprint', () => { document.title = originalTitle; }, { once: true });
+    return document.title;
+  }
+
   function renameDraft(formType, id, title) {
     if (!title.trim()) throw new Error('請輸入草稿名稱。');
     const drafts = loadDrafts(formType);
@@ -158,5 +178,6 @@ const FormRecentRecords = (() => {
     saveAll(formType, load(formType).filter(record => record.id !== id));
   }
 
-  return { collect, restore, save, load, saveDraft, loadDrafts, renameDraft, deleteDraft, deleteRecent, DRAFT_LIMIT, RECENT_LIMIT };
+  return { collect, restore, save, load, saveDraft, loadDrafts, renameDraft, deleteDraft, deleteRecent,
+    printFileName, preparePrint, DRAFT_LIMIT, RECENT_LIMIT };
 })();
